@@ -1,0 +1,75 @@
+{
+  "sources": [
+    {
+      "id": "boston_control_box_usage_2014",
+      "title": "City of Boston \u2014 Street Light Control Box, Electric Power Cost & Usage Details",
+      "official_url": "https://data.boston.gov/dataset/d7112e58-9531-42fc-9dcc-95c5b03b781b/resource/b056ffa3-9c22-4d01-9c8f-b91dd47f38f3/download/street-light-control-box-electric-power-cost-usage-details.csv",
+      "portal_url": "https://data.boston.gov/dataset/street-light-control-box-electric-power-cost-usage-details",
+      "license": "Open Data Commons Public Domain Dedication and License (PDDL)",
+      "location": "Boston, MA, USA",
+      "period": "Feb 2014 \u2013 Sep 2014",
+      "units": "kWh (monthly metered volume) and USD (cost)",
+      "time_resolution": "Monthly per control box site",
+      "raw_filename": "boston_streetlight_control_box_usage_2014.csv",
+      "reason": "Provides real metered municipal streetlight control-box kWh load profiles across seasonal months.",
+      "training_compatible": false,
+      "training_exclusion_reason": "Monthly control-box aggregates (multi-fixture AC feeders) are incompatible with 10-min 4-LED DC prototype Wh prediction."
+    },
+    {
+      "id": "boston_streetlight_retrofits_2014",
+      "title": "City of Boston \u2014 Street Light Retrofits (2014)",
+      "official_url": "https://data.boston.gov/dataset/3967f151-24bc-4669-8871-43434ef2cd41/resource/aa3a03c5-003a-485e-997b-cf483add3ba2/download/street-light-retrofits2014.csv",
+      "portal_url": "https://data.boston.gov/dataset/street-light-retrofits-2014",
+      "license": "Open Data Commons Public Domain Dedication and License (PDDL)",
+      "location": "Boston, MA, USA",
+      "period": "2014 retrofit inventory",
+      "units": "kW (column labeled Wattage, e.g. 0.192 kW = 192 W), kWh/year, USD/year",
+      "time_resolution": "Annualized per fixture (before vs after LED retrofit)",
+      "raw_filename": "boston_streetlight_retrofits_2014.csv",
+      "reason": "Quantifies per-fixture before/after LED wattage and annual kWh savings across real municipal street lamps.",
+      "training_compatible": false,
+      "training_exclusion_reason": "Static annual fixture inventory (HPS-to-LED) has no 10-minute presence/traffic time series."
+    },
+    {
+      "id": "doe_osti_2569693_adaptive_lighting",
+      "title": "US DOE / OSTI (VTTI) \u2014 Adaptive Lighting for Streets and Residential Areas (DOE-08714)",
+      "official_url": "https://www.osti.gov/api/v1/records?osti_id=2569693",
+      "portal_url": "https://www.osti.gov/biblio/2569693",
+      "pdf_url": "https://www.osti.gov/servlets/purl/2569693",
+      "doi": "10.2172/2569693",
+      "license": "U.S. Department of Energy / OSTI Public Technical Report",
+      "location": "Cambridge, MA & US field testbeds",
+      "period": "Published Jun 2025 (DOE-08714)",
+      "units": "Percent lifecycle energy reduction (%)",
+      "time_resolution": "Field study lifecycle summary (36% end-of-life to 55% initial dimming savings)",
+      "raw_filename": "osti_2569693_record.json",
+      "reason": "Peer-reviewed DOE adaptive dimming field benchmark (distinguishes LED+dimming control savings from legacy retrofits).",
+      "training_compatible": false,
+      "training_exclusion_reason": "Summary report metadata/PDF rather than compatible 10-min telemetry time series."
+    }
+  ],
+  "normalized_summary": {
+    "boston_retrofits_2014": {
+      "rows_clean": 9789,
+      "mean_existing_w": 260.04,
+      "mean_new_led_w": 62.98,
+      "mean_wh_per_lamp_hr_before": 260.04,
+      "mean_wh_per_lamp_hr_after": 63.0,
+      "mean_kwh_per_fixture_night_after": 0.7247,
+      "mean_saved_pct": 74.16,
+      "total_saved_kwh_yr": 8100162.0
+    },
+    "boston_control_box_2014": {
+      "control_box_sites": 1381,
+      "monthly_observations": 10484,
+      "mean_kwh_per_site_day": 54.38,
+      "total_metered_kwh_feb_sep_2014": 17166642.0
+    },
+    "doe_osti_2569693": {
+      "title": "Adaptive lighting for streets and residential areas",
+      "doi": "10.2172/2569693",
+      "publication_date": "2025-06-18T00:00:00Z",
+      "reported_adaptive_savings_pct": "36% (end-of-life) to 55% (initial)"
+    }
+  }
+}

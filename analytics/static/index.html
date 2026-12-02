@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SMARTSTREET+ · Adaptive Streetlight Console</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-group">
+      <h1 class="brand"><span class="brand-dot" aria-hidden="true"></span>SMARTSTREET+</h1>
+      <nav class="tabs" role="tablist" aria-label="Primary Views">
+        <button class="tab-btn" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" data-tab="overview">Overview</button>
+        <button class="tab-btn" role="tab" id="tab-energy" aria-controls="panel-energy" aria-selected="false" data-tab="energy">Energy</button>
+        <button class="tab-btn" role="tab" id="tab-intelligence" aria-controls="panel-intelligence" aria-selected="false" data-tab="intelligence">Intelligence</button>
+      </nav>
+    </div>
+
+    <div class="status-cluster">
+      <span id="conn-pill" class="pill offline"><span class="pill-dot"></span><span id="conn-text">Checking...</span></span>
+      <span id="last-hw-stamp" class="meta-stamp tabular">Last sample: Awaiting</span>
+      <div class="mode-switch" role="group" aria-label="Mode">
+        <button id="btn-mode-live" class="mode-btn active-live" type="button">Live</button>
+        <button id="btn-mode-replay" class="mode-btn" type="button">Replay</button>
+      </div>
+      <button id="btn-open-diag" class="btn" type="button" aria-haspopup="dialog" aria-controls="diag-drawer">Diagnostics</button>
+    </div>
+  </header>
+
+  <div id="replay-banner" class="replay-banner hidden" role="status">
+    <div>
+      <strong id="replay-title">REPLAY · READ-ONLY RECORDED RUN</strong>
+      <span id="replay-meta" class="meta-stamp tabular"></span>
+    </div>
+    <div class="replay-controls">
+      <select id="replay-select" class="btn" aria-label="Select recording"></select>
+      <button id="replay-prev" class="btn" type="button">Prev</button>
+      <button id="replay-play" class="btn btn-primary" type="button">Play</button>
+      <button id="replay-next" class="btn" type="button">Next</button>
+      <span id="replay-counter" class="tabular meta-stamp">0 / 0</span>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- OVERVIEW -->
+    <section id="panel-overview" class="view-panel" role="tabpanel" aria-labelledby="tab-overview">
+      <div class="hero-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Four-Lamp Prototype Corridor</h2>
+            <div>
+              <span id="scene-daynight-tag" class="tag">Unknown</span>
+              <span id="scene-lighting-label" class="tag cobalt">Commanded lighting</span>
+            </div>
+          </div>
+
+          <div class="scene-shell">
+            <svg id="street-svg" class="scene-svg" viewBox="0 0 800 340" role="img" aria-label="Four-lamp streetlighting illustration">
+              <defs>
+                <linearGradient id="sky-night" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#050912"/>
+                  <stop offset="65%" stop-color="#0c172b"/>
+                  <stop offset="100%" stop-color="#17253e"/>
+                </linearGradient>
+                <linearGradient id="sky-day" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#163257"/>
+                  <stop offset="65%" stop-color="#28507d"/>
+                  <stop offset="100%" stop-color="#3c6b99"/>
+                </linearGradient>
+                <linearGradient id="road-grad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#182232"/>
+                  <stop offset="100%" stop-color="#0d131d"/>
+                </linearGradient>
+                <radialGradient id="amber-pool" cx="50%" cy="15%" r="80%">
+                  <stop offset="0%" stop-color="#fde047" stop-opacity="0.72"/>
+                  <stop offset="45%" stop-color="#f59e0b" stop-opacity="0.32"/>
+                  <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="zone-grad" cx="0%" cy="50%" r="100%">
+                  <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28"/>
+                  <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.04"/>
+                </radialGradient>
+              </defs>
+
+              <rect id="scene-sky" x="0" y="0" width="800" height="236" fill="url(#sky-night)"/>
+              <circle id="scene-celestial" cx="720" cy="48" r="18" fill="#e2e8f0" opacity="0.75"/>
+
+              <!-- Depth sidewalk & road -->
+              <polygon points="0,236 800,236 800,256 0,256" fill="#1e293b"/>
+              <line x1="0" y1="256" x2="800" y2="256" stroke="#334155" stroke-width="2"/>
+              <rect x="0" y="256" width="800" height="84" fill="url(#road-grad)"/>
+              <line x1="0" y1="298" x2="800" y2="298" stroke="#475569" stroke-width="2" stroke-dasharray="26 20"/>
+
+              <!-- Warm amber light pools controlled independently per lamp (v10..v13) -->
+              <g id="lamp-pools">
+                <g id="pool-0" class="lamp-glow" opacity="0"><polygon points="154,90 78,292 230,292" fill="url(#amber-pool)"/><ellipse cx="154" cy="288" rx="74" ry="15" fill="#f59e0b" opacity="0.34"/></g>
+                <g id="pool-1" class="lamp-glow" opacity="0"><polygon points="324,90 248,292 400,292" fill="url(#amber-pool)"/><ellipse cx="324" cy="288" rx="74" ry="15" fill="#f59e0b" opacity="0.34"/></g>
+                <g id="pool-2" class="lamp-glow" opacity="0"><polygon points="494,90 418,292 570,292" fill="url(#amber-pool)"/><ellipse cx="494" cy="288" rx="74" ry="15" fill="#f59e0b" opacity="0.34"/></g>
+                <g id="pool-3" class="lamp-glow" opacity="0"><polygon points="664,90 588,292 740,292" fill="url(#amber-pool)"/><ellipse cx="664" cy="288" rx="74" ry="15" fill="#f59e0b" opacity="0.34"/></g>
+              </g>
+
+              <!-- 4 Lamp posts with depth & arms -->
+              <g stroke="#64748b" stroke-width="5" stroke-linecap="round" fill="none">
+                <path d="M124 256 V86 H154"/><path d="M294 256 V86 H324"/>
+                <path d="M464 256 V86 H494"/><path d="M634 256 V86 H664"/>
+              </g>
+              <g stroke="#475569" stroke-width="8" stroke-linecap="round">
+                <line x1="124" y1="246" x2="124" y2="256"/><line x1="294" y1="246" x2="294" y2="256"/>
+                <line x1="464" y1="246" x2="464" y2="256"/><line x1="634" y1="246" x2="634" y2="256"/>
+              </g>
+              <g id="lamp-bulbs">
+                <rect id="bulb-0" x="142" y="86" width="24" height="8" rx="3" fill="#334155"/>
+                <rect id="bulb-1" x="312" y="86" width="24" height="8" rx="3" fill="#334155"/>
+                <rect id="bulb-2" x="482" y="86" width="24" height="8" rx="3" fill="#334155"/>
+                <rect id="bulb-3" x="652" y="86" width="24" height="8" rx="3" fill="#334155"/>
+              </g>
+              <g fill="#94a3b8" font-size="11" font-family="sans-serif" text-anchor="middle">
+                <text x="154" y="76">Lamp 1</text><text x="324" y="76">Lamp 2</text>
+                <text x="494" y="76">Lamp 3</text><text x="664" y="76">Lamp 4</text>
+              </g>
+
+              <!-- Ultrasonic sensor & 25.0 cm trigger boundary -->
+              <g>
+                <rect x="42" y="212" width="20" height="44" rx="4" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5"/>
+                <text x="52" y="203" fill="#93c5fd" font-size="10" text-anchor="middle">HC-SR04</text>
+                <path d="M62 234 L362 190 V278 Z" fill="url(#zone-grad)"/>
+                <line x1="362" y1="178" x2="362" y2="288" stroke="#60a5fa" stroke-width="1.6" stroke-dasharray="5 5"/>
+                <text id="scene-limit-label" x="362" y="170" fill="#93c5fd" font-size="11" text-anchor="middle">25.0 cm trigger limit</text>
+              </g>
+
+              <!-- Range-only object marker -->
+              <g id="target-marker" class="target-group" opacity="0">
+                <rect id="target-box" x="240" y="214" width="26" height="42" rx="4" fill="#3b82f6" stroke="#e2e8f0" stroke-width="1.5"/>
+                <text id="target-label" x="253" y="206" fill="#f8fafc" font-size="11" text-anchor="middle">20.4 cm</text>
+              </g>
+              <text id="no-echo-label" x="210" y="238" fill="#94a3b8" font-size="12" text-anchor="middle">No valid echo</text>
+            </svg>
+
+            <div id="scene-offline-scrim" class="scene-offline-scrim">
+              <div class="offline-box">
+                <strong id="offline-headline">Awaiting first reading</strong>
+                <span id="offline-detail">ESP32 is offline. Its local lighting rule continues on hardware; physical lamp state is unknown to this console.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Lighting Decision</h2>
+            <span id="decision-fresh-tag" class="tag">Offline</span>
+          </div>
+          <div id="decision-headline" class="decision-box">Awaiting first hardware sample</div>
+
+          <div class="kv-list">
+            <div class="kv-row"><span class="kv-label">Day / Night (GPIO35 DO)</span><span id="rule-ambient" class="kv-val tabular">Awaiting</span></div>
+            <div class="kv-row"><span id="rule-distance-label" class="kv-label">Distance (&lt; 25.0 cm)</span><span id="rule-distance" class="kv-val tabular">Awaiting</span></div>
+            <div class="kv-row"><span class="kv-label">Echo Validity</span><span id="rule-echo" class="kv-val">Awaiting</span></div>
+            <div class="kv-row"><span class="kv-label">Session Detections</span><span id="rule-detections" class="kv-val tabular">Awaiting</span></div>
+          </div>
+
+          <div class="auto-row" style="flex-direction:column;align-items:stretch;gap:8px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <div>
+                <div style="font-size:0.84rem;font-weight:600;">Lighting Mode Control</div>
+                <div id="auto-status-sub" class="meta-stamp">Awaiting device state</div>
+              </div>
+              <div class="mode-switch" role="group" aria-label="Lighting Mode">
+                <button id="btn-mode-auto" class="mode-btn" type="button">Auto</button>
+                <button id="btn-mode-off" class="mode-btn" type="button">Off</button>
+                <button id="btn-mode-manual" class="mode-btn hidden" type="button">Manual</button>
+              </div>
+            </div>
+            <div id="manual-panel" class="hidden" style="padding:8px 10px;border-radius:8px;background:rgba(15,23,42,0.62);border:1px solid var(--border);">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+                <span id="manual-timer-label" class="meta-stamp tabular">Override timeout: 120s (returns to Auto)</span>
+                <div style="display:flex;gap:6px;">
+                  <button id="btn-manual-all-on" class="btn" type="button">All On</button>
+                  <button id="btn-manual-all-off" class="btn" type="button">All Off</button>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
+                <button class="btn lamp-btn" data-lamp="0" type="button">Lamp 1</button>
+                <button class="btn lamp-btn" data-lamp="1" type="button">Lamp 2</button>
+                <button class="btn lamp-btn" data-lamp="2" type="button">Lamp 3</button>
+                <button class="btn lamp-btn" data-lamp="3" type="button">Lamp 4</button>
+              </div>
+              <div id="manual-limit-note" class="meta-stamp" style="margin-top:6px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact operational summary strip (no NaN or unvalidated placeholders) -->
+      <div class="kpi-strip">
+        <div class="kpi-item">
+          <span class="kpi-label">Live Distance</span>
+          <span id="strip-distance" class="kpi-value tabular">Awaiting</span>
+          <div class="kpi-foot"><span id="strip-distance-sub">Rule: &lt; 25.0 cm</span><span class="tag cobalt" style="padding:1px 6px;">&lt; 25.0 cm</span></div>
+        </div>
+        <div class="kpi-item">
+          <span class="kpi-label">Observed Dark Window</span>
+          <span id="strip-dark" class="kpi-value tabular">0.0 min</span>
+          <div class="kpi-foot"><span id="strip-dark-sub">Coverage: 0%</span><button class="link-btn" data-jump="energy" type="button">Breakdown</button></div>
+        </div>
+        <div class="kpi-item">
+          <span class="kpi-label">Lamp On-Time Avoided</span>
+          <span id="strip-avoided" class="kpi-value mint tabular">—</span>
+          <div class="kpi-foot"><span id="strip-avoided-sub">vs 4-lamp always-on</span><button class="link-btn" data-jump="energy" type="button">Compare</button></div>
+        </div>
+        <div class="kpi-item">
+          <span class="kpi-label">Activity &amp; Advisory</span>
+          <span id="strip-advisory" class="kpi-value tabular">0 detections</span>
+          <div class="kpi-foot"><span id="strip-advisory-sub">Rule-based advisory</span><button class="link-btn" data-jump="intelligence" type="button">Insights</button></div>
+        </div>
+      </div>
+
+      <!-- Synchronized Event Timeline -->
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Event Timeline</h2>
+          <span id="timeline-sub" class="meta-stamp">Live transitions &amp; detections</span>
+        </div>
+        <div id="event-timeline" class="timeline-list">
+          <div class="meta-stamp">No transitions recorded in this session yet.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ENERGY -->
+    <section id="panel-energy" class="view-panel hidden" role="tabpanel" aria-labelledby="tab-energy">
+      <div class="stack">
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Commanded Lamp On-Time vs. Always-On Reference</h2>
+            <span id="energy-policy-tag" class="tag mint">Operational comparison (dark intervals)</span>
+          </div>
+          <div id="energy-kpi-grid" class="kpi-strip" style="margin-bottom: 12px;"></div>
+          <div id="energy-chart-area"></div>
+        </div>
+
+        <details class="disclosure">
+          <summary>External Municipal Benchmarks (City of Boston &amp; US DOE/OSTI · Separate Context)</summary>
+          <p class="meta-stamp" style="margin: 8px 0;">Public AC municipal benchmarks are normalized for context only and never represent our 4-LED DC prototype's savings.</p>
+          <div id="benchmarks-table" class="table-wrap"></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- INTELLIGENCE -->
+    <section id="panel-intelligence" class="view-panel hidden" role="tabpanel" aria-labelledby="tab-intelligence">
+      <div class="stack">
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title" id="intel-main-title">Activity Insights &amp; Rule-Based Advisory</h2>
+            <span id="intel-mode-tag" class="tag cobalt">Rule-based advisory</span>
+          </div>
+          <div id="intel-advisory-box" class="decision-box" style="font-size:0.95rem;margin-bottom:12px;"></div>
+          <div id="intel-kpis" class="kpi-strip" style="margin-bottom:0;"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">Observed Detections Timeline</h2>
+              <span id="obs-act-tag" class="tag cobalt">Real telemetry.csv</span>
+            </div>
+            <div id="obs-act-chart" style="margin-bottom:10px;"></div>
+            <div id="obs-act-body"></div>
+          </div>
+
+          <div class="panel" id="ml-results-panel">
+            <div class="panel-head">
+              <h2 class="panel-title">Forecast &amp; Chronological Model Evaluation</h2>
+              <span id="model-eval-tag" class="tag">Collecting 7-day history</span>
+            </div>
+            <div id="ml-results-body"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- DIAGNOSTICS DRAWER -->
+  <div id="diag-backdrop" class="drawer-backdrop hidden"></div>
+  <aside id="diag-drawer" class="drawer hidden" role="dialog" aria-modal="true" aria-labelledby="diag-title">
+    <div class="panel-head" style="margin-bottom:0;">
+      <h2 id="diag-title" class="panel-title" style="font-size:1rem;">System Diagnostics</h2>
+      <button id="btn-close-diag" class="btn" type="button">Close</button>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h3 class="panel-title">Running Firmware &amp; Poller</h3><span id="poller-tag" class="tag">Checking</span></div>
+      <div id="poller-details" class="kv-list"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h3 class="panel-title">Recording &amp; Replay Capture</h3></div>
+      <div class="auto-row" style="margin-top:0;padding-top:0;border-top:0;">
+        <span id="rec-status-text" class="meta-stamp">Not recording</span>
+        <div style="display:flex;gap:8px;">
+          <button id="btn-rec-start" class="btn btn-primary" type="button">Record Live Run</button>
+          <button id="btn-rec-stop" class="btn" type="button" disabled>Stop</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h3 class="panel-title">Scheduled Analytics Jobs</h3></div>
+      <div id="scheduler-table" class="table-wrap"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h3 class="panel-title">Electrical Calibration &amp; Excluded Estimates</h3><span id="diag-elec-tag" class="tag amber">Unvalidated</span></div>
+      <div id="diag-cal-checklist" class="kv-list"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h3 class="panel-title">ML Training Readiness</h3><span id="diag-ml-tag" class="tag">Collecting</span></div>
+      <div id="diag-ml-readiness" class="kv-list"></div>
+    </div>
+
+    <details class="disclosure">
+      <summary>GPIO &amp; Virtual Pin Mapping (SMARTSTREETAI / SMARTSTREET_PLUS)</summary>
+      <div id="pinmap-table" class="table-wrap" style="margin-top:8px;"></div>
+    </details>
+
+    <details class="disclosure">
+      <summary>Sanitized Raw Snapshot Payload</summary>
+      <pre id="raw-json" class="json-box">{}</pre>
+    </details>
+  </aside>
+
+  <script src="/app.js"></script>
+</body>
+</html>

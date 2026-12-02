@@ -1,0 +1,14 @@
+secrets.h
+**/secrets.h
+.env
+__pycache__/
+*.pyc
+*.tmp
+*.log
+analytics/logs/
+analytics/telemetry.csv
+analytics/ai_status.json
+analytics/model.joblib
+analytics/model.meta.json
+analytics/forecast_evaluation.png
+.venv/

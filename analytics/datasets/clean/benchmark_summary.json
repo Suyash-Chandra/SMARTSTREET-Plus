@@ -1,0 +1,24 @@
+{
+  "boston_retrofits_2014": {
+    "rows_clean": 9789,
+    "mean_existing_w": 260.04,
+    "mean_new_led_w": 62.98,
+    "mean_wh_per_lamp_hr_before": 260.04,
+    "mean_wh_per_lamp_hr_after": 63.0,
+    "mean_kwh_per_fixture_night_after": 0.7247,
+    "mean_saved_pct": 74.16,
+    "total_saved_kwh_yr": 8100162.0
+  },
+  "boston_control_box_2014": {
+    "control_box_sites": 1381,
+    "monthly_observations": 10484,
+    "mean_kwh_per_site_day": 54.38,
+    "total_metered_kwh_feb_sep_2014": 17166642.0
+  },
+  "doe_osti_2569693": {
+    "title": "Adaptive lighting for streets and residential areas",
+    "doi": "10.2172/2569693",
+    "publication_date": "2025-06-18T00:00:00Z",
+    "reported_adaptive_savings_pct": "36% (end-of-life) to 55% (initial)"
+  }
+}
